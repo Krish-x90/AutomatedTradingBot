@@ -1,5 +1,7 @@
 # 🤖 Trading Bot — US Stocks & Crypto
 
+![Trading Bot Dashboard](assets/screenshot.png)
+
 Algorithmic trading bot with paper trading support, 4 strategies, politician trade intelligence, and a real-time web dashboard.
 
 ## ⚡ Quick Start
