@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Bot — Dashboard</title>
+    <meta name="description" content="Real-time trading bot dashboard with P&L tracking, strategy performance, and politician trade intelligence">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- ═══ Header ═══ -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">⚡ TradingBot</div>
+            <div id="bot-status" class="status-badge stopped">
+                <span class="status-dot"></span>STOPPED
+            </div>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="trading-mode">PAPER</button>
+            </div>
+            <span id="ws-status" title="WebSocket">🔴</span>
+        </div>
+        <div class="header-right">
+            <div class="header-stat">
+                <div class="header-stat-label">Daily P&L</div>
+                <div class="header-stat-value pnl-positive" id="daily-pnl">+$0.00</div>
+            </div>
+            <div class="header-stat">
+                <div class="header-stat-label">Total P&L</div>
+                <div class="header-stat-value pnl-positive" id="total-pnl">+$0.00</div>
+            </div>
+            <div class="header-stat">
+                <div class="header-stat-label">Open</div>
+                <div class="header-stat-value" id="open-positions-count">0</div>
+            </div>
+            <div class="controls">
+                <button class="btn btn-success" id="btn-start">▶ Start</button>
+                <button class="btn btn-warning" id="btn-pause">⏸ Pause</button>
+                <button class="btn btn-danger" id="btn-stop">⏹ Stop</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══ Main Content ═══ -->
+    <main class="main">
+        <!-- Stats Row -->
+        <div class="grid grid-4" style="margin-bottom:20px;">
+            <div class="card stat-card">
+                <div class="card-title"><span class="icon">📊</span> Total Trades</div>
+                <div class="stat-value" id="total-trades">0</div>
+                <div class="stat-label">All Time</div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-title"><span class="icon">🎯</span> Win Rate</div>
+                <div class="stat-value pnl-positive" id="win-rate">0%</div>
+                <div class="stat-label">Target: &gt;55%</div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-title"><span class="icon">💰</span> Total P&L</div>
+                <div class="stat-value pnl-positive" id="perf-total-pnl">$0.00</div>
+                <div class="stat-label">Since Inception</div>
+            </div>
+            <div class="card stat-card">
+                <div class="card-title"><span class="icon">📈</span> Profit Factor</div>
+                <div class="stat-value" id="profit-factor">0.00</div>
+                <div class="stat-label">Target: &gt;1.5</div>
+            </div>
+        </div>
+
+        <!-- Main Grid: Chart + Politician Feed -->
+        <div class="grid grid-main" style="margin-bottom:20px;">
+            <!-- Equity Curve -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><span class="icon">📈</span> Equity Curve</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="equity-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Politician Intel -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><span class="icon">🏛️</span> Politician Trades</div>
+                </div>
+                <div id="politician-feed" style="max-height:300px;overflow-y:auto;">
+                    <div style="text-align:center;color:var(--text-muted);padding:30px;">
+                        Loading politician data...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Positions -->
+        <div class="card" style="margin-bottom:20px;">
+            <div class="card-header">
+                <div class="card-title"><span class="icon">🎯</span> Active Positions</div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Side</th>
+                            <th>Entry</th>
+                            <th>Current</th>
+                            <th>Qty</th>
+                            <th>P&L</th>
+                            <th>Strategy</th>
+                        </tr>
+                    </thead>
+                    <tbody id="positions-body">
+                        <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:30px;">
+                            No open positions
+                        </td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bottom Grid: Trades + Strategy Performance -->
+        <div class="grid grid-2">
+            <!-- Trade History -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><span class="icon">📋</span> Trade History</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Symbol</th>
+                                <th>Side</th>
+                                <th>Entry</th>
+                                <th>Exit</th>
+                                <th>Qty</th>
+                                <th>P&L</th>
+                                <th>Strategy</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trades-body">
+                            <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:40px;">
+                                No trades yet. Start the bot to begin paper trading.
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Strategy Performance -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><span class="icon">⚡</span> Strategy Performance</div>
+                </div>
+                <div class="chart-container" style="height:250px;">
+                    <canvas id="strategy-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
