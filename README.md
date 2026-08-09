@@ -6,6 +6,7 @@ Algorithmic trading bot with paper trading support, 4 strategies, politician tra
 
 ## ⚡ Quick Start
 
+
 ```bash
 # 1. Install dependencies
 pip install -r requirements.txt
